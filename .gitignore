@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build / publish bundle
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+
+# Exported artwork from local test runs
+exports/
+*.zip
+!docs/**/*.zip

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="./src/favicon.svg" />
+    <title>Sticker Print Studio — Batch bleed, DPI &amp; resize for POD sellers</title>
+    <meta
+      name="description"
+      content="Free, private, in-browser batch image prep for sticker and print-on-demand sellers: exact print sizes, bleed and safe guides, DPI warnings, file naming and ZIP export. No upload, no sign-up."
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◧</span>
+        <div>
+          <h1>Sticker Print Studio</h1>
+          <p class="tagline">Batch print-ready prep for sticker &amp; POD sellers — runs entirely in your browser.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="privacy-badge" title="Images are processed locally and never uploaded">🔒 100% local</span>
+        <a
+          class="gh-link"
+          href="https://github.com/lijiahe966/sticker-print-studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- ============ Left: file queue ============ -->
+      <section class="panel queue-panel">
+        <h2>1. Images</h2>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add images">
+          <div class="dropzone-inner">
+            <div class="dropzone-icon">＋</div>
+            <p><strong>Drop images here</strong><br />or click to browse</p>
+            <p class="muted">PNG / JPG / WebP, processed on this device</p>
+          </div>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+        </div>
+
+        <button id="sampleBtn" class="btn btn-ghost btn-block" type="button">
+          Try a generated sample
+        </button>
+
+        <div class="queue-head">
+          <span id="queueCount" class="muted">0 files</span>
+          <button id="clearBtn" class="link-btn" type="button" hidden>Clear all</button>
+        </div>
+        <ul id="queueList" class="queue-list"></ul>
+      </section>
+
+      <!-- ============ Center: preview ============ -->
+      <section class="panel preview-panel">
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <label class="inline-check">
+            <input id="guidesToggle" type="checkbox" checked />
+            Show print guides
+          </label>
+        </div>
+
+        <div id="dpiBanner" class="dpi-banner" hidden></div>
+
+        <div class="canvas-scroll checkerboard">
+          <div id="previewEmpty" class="preview-empty">
+            <p>Select or add an image to see the print canvas.</p>
+            <p class="muted">Red dashed = bleed edge · Blue = trim · Green dashed = safe area</p>
+          </div>
+          <canvas id="previewCanvas" hidden></canvas>
+        </div>
+        <p class="preview-note muted">
+          Guides are preview-only and are <strong>not</strong> drawn into exported files.
+        </p>
+      </section>
+
+      <!-- ============ Right: settings & export ============ -->
+      <aside class="panel settings-panel">
+        <h2>2. Print setup</h2>
+
+        <div class="field">
+          <label for="presetSelect">Size preset</label>
+          <select id="presetSelect" data-key="presetId"></select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="unitSelect">Unit</label>
+            <select id="unitSelect" data-key="unit">
+              <option value="in">inches</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dpiInput">Output DPI</label>
+            <select id="dpiInput" data-key="dpi">
+              <option value="300">300</option>
+              <option value="600">600</option>
+              <option value="150">150 (draft)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="trimW">Trim width</label>
+            <input id="trimW" type="number" min="0.1" step="0.125" data-inch-key="trimWIn" />
+          </div>
+          <div class="field">
+            <label for="trimH">Trim height</label>
+            <input id="trimH" type="number" min="0.1" step="0.125" data-inch-key="trimHIn" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="bleedInput">Bleed / side</label>
+            <input id="bleedInput" type="number" min="0" step="0.0625" data-inch-key="bleedIn" />
+          </div>
+          <div class="field">
+            <label for="safeInput">Safe margin</label>
+            <input id="safeInput" type="number" min="0" step="0.0625" data-inch-key="safeIn" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fitSelect">Image fit</label>
+          <select id="fitSelect" data-key="fit">
+            <option value="contain">Contain — whole image inside trim</option>
+            <option value="cover">Cover — fill bleed, crop overflow</option>
+            <option value="stretch">Stretch — fill trim exactly</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="bgMode">Background</label>
+            <select id="bgMode" data-key="bgMode">
+              <option value="transparent">Transparent</option>
+              <option value="color">Solid color</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bgColor">Color</label>
+            <input id="bgColor" type="color" data-key="bgColor" value="#ffffff" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="formatSelect">Format</label>
+            <select id="formatSelect" data-key="format">
+              <option value="png">PNG (transparency)</option>
+              <option value="jpeg">JPG (smaller)</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <div class="field" id="qualityField">
+            <label for="qualityInput">Quality</label>
+            <input id="qualityInput" type="range" min="0.5" max="1" step="0.01" data-key="quality" />
+            <span id="qualityValue" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nameTemplate">File name template</label>
+          <input id="nameTemplate" type="text" data-key="template" spellcheck="false" />
+          <p class="hint">
+            Tokens: <code>{name}</code> <code>{w}</code> <code>{h}</code>
+            <code>{dpi}</code> <code>{format}</code> <code>{index}</code>
+          </p>
+        </div>
+
+        <div class="export-actions">
+          <button id="exportOneBtn" class="btn btn-primary btn-block" type="button" disabled>
+            Export selected
+          </button>
+          <button id="exportAllBtn" class="btn btn-secondary btn-block" type="button" disabled>
+            Export all as ZIP
+          </button>
+          <div id="progress" class="progress" hidden>
+            <div class="progress-bar"><div id="progressFill"></div></div>
+            <span id="progressText" class="muted"></span>
+          </div>
+        </div>
+
+        <p class="disclaimer muted">
+          General-purpose presets only — verify dimensions, bleed and color with your printer
+          before paid production.
+        </p>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

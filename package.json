@@ -1,0 +1,35 @@
+{
+  "name": "sticker-print-studio",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Free, private, in-browser batch resizing, bleed/safe-area and DPI prep for sticker and print-on-demand sellers.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/lijiahe966/sticker-print-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lijiahe966/sticker-print-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lijiahe966/sticker-print-studio/issues"
+  },
+  "keywords": [
+    "sticker",
+    "print-on-demand",
+    "pod",
+    "bleed",
+    "dpi",
+    "image-resize",
+    "batch",
+    "etsy",
+    "die-cut",
+    "print-ready"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
